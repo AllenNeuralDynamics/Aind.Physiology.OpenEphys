@@ -104,7 +104,7 @@ wheels = [
 
 [[package]]
 name = "aind-physiology-openephys"
-version = "0.1.1"
+version = "0.1.2"
 source = { editable = "src/packages/aind_physiology_openephys" }
 dependencies = [
     { name = "aind-behavior-services" },
