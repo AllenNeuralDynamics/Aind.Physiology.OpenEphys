@@ -9,7 +9,7 @@ from aind_behavior_services.session import Session
 from aind_data_schema.components.coordinates import CoordinateSystem
 from aind_data_schema.core import acquisition
 from aind_physiology_openephys.app import AindBehaviorServicesOpenEphysApp
-from clabe.data_mapper import aind_data_schema as ads
+from clabe.aind import data_schema as ads
 
 from ._dataset import find_metadata_directory
 

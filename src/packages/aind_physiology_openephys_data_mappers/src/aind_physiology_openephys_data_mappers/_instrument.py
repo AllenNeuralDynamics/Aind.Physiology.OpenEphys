@@ -24,7 +24,7 @@ from aind_data_schema_models.devices import ProbeModel
 from aind_data_schema_models.modalities import Modality
 from aind_data_schema_models.organizations import Organization
 from aind_physiology_openephys.app import AindBehaviorServicesOpenEphysApp
-from clabe.data_mapper import aind_data_schema as ads
+from clabe.aind import data_schema as ads
 
 from ._acquisition import AindAcquisitionDataMapper
 from ._dataset import find_settings_xml
