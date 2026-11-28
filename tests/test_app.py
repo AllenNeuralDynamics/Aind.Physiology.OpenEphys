@@ -16,8 +16,8 @@ from aind_physiology_openephys_data_mappers import (
     DataMapperCli,
 )
 from clabe.apps.open_ephys import OpenEphysApp, Status
+from clabe.remote import RemoteRepository
 from clabe.utils import get_computer_name
-from clabe.xml_rpc import RemoteRepository
 
 EXAMPLE = Path(__file__).parent / "example_data_directory"
 OPEN_EPHYS = Path(__file__).parents[1] / ".open-ephys"

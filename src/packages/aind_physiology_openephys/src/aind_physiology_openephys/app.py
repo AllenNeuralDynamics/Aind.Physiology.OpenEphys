@@ -7,8 +7,8 @@ from typing import TYPE_CHECKING
 
 from aind_behavior_services.session import Session
 from clabe.apps.open_ephys import OpenEphysApp, OpenEphysAppSettings, Status
+from clabe.remote import RemoteRepository
 from clabe.utils import is_this_computer
-from clabe.xml_rpc import RemoteRepository
 
 from .rig import AindPhysioOpenEphysRig
 
@@ -128,8 +128,8 @@ class AindBehaviorServicesOpenEphysApp(OpenEphysApp):
         """Creates the session directory, starts the GUI, and points it at :attr:`gui_recording_directory`.
 
         Without an ``executor``, the GUI runs on the computer the rig names: here if ``rig.computer_name`` is this
-        computer, otherwise through the clabe XML-RPC server on that computer, which is started if needed and must run
-        from a checkout of the same commit.
+        computer, otherwise through the clabe daemon on that computer, which is started if needed and must serve a
+        checkout of the same commit.
 
         Args:
             executor: The repository to run the GUI on, instead of the one the rig names.
