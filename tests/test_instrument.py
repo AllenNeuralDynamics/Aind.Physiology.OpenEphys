@@ -8,7 +8,13 @@ from xml.etree import ElementTree as ET
 import pytest
 from aind_behavior_services.session import Session
 from aind_data_schema.components.configs import ManipulatorConfig
-from aind_data_schema.components.coordinates import CoordinateSystemLibrary
+from aind_data_schema.components.coordinates import (
+    AxisName,
+    CoordinateSystemLibrary,
+    Direction,
+    Origin,
+    SizeUnit,
+)
 from aind_data_schema.components.devices import (
     Computer,
     EphysAssembly,
@@ -180,6 +186,21 @@ def test_saved_settings_refresh_and_invalidate_cache(options, monkeypatch):
         mapper.map()
     assert not mapper.is_mapped()
     writer.assert_not_called()
+
+
+def test_default_coordinate_system_matches_behavior_mappers(options):
+    del options["coordinate_system"]
+    result = AindInstrumentDataMapper(**options).map()
+    field = "global_coordinate_system" if "global_coordinate_system" in Instrument.model_fields else "coordinate_system"
+    cs = getattr(result, field)
+    assert cs.name == "origin"
+    assert cs.origin == Origin.BREGMA
+    assert cs.axis_unit == SizeUnit.MM
+    assert [(a.name, a.direction) for a in cs.axes] == [
+        (AxisName.X, Direction.LR),
+        (AxisName.Y, Direction.AP),
+        (AxisName.Z, Direction.IS),
+    ]
 
 
 @pytest.mark.parametrize("argument", ["app", "xml_path"])
