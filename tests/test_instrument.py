@@ -190,9 +190,7 @@ def test_saved_settings_refresh_and_invalidate_cache(options, monkeypatch):
 
 def test_default_coordinate_system_matches_behavior_mappers(options):
     del options["coordinate_system"]
-    result = AindInstrumentDataMapper(**options).map()
-    field = "global_coordinate_system" if "global_coordinate_system" in Instrument.model_fields else "coordinate_system"
-    cs = getattr(result, field)
+    cs = AindInstrumentDataMapper(**options).map().global_coordinate_system
     assert cs.name == "origin"
     assert cs.origin == Origin.BREGMA
     assert cs.axis_unit == SizeUnit.MM
