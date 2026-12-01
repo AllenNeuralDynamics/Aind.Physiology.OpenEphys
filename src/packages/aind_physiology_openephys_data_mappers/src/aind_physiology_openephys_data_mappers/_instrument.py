@@ -9,7 +9,14 @@ from xml.etree import ElementTree as ET
 from aind_data_schema.base import GenericModel
 from aind_data_schema.components.configs import EphysAssemblyConfig
 from aind_data_schema.components.connections import Connection
-from aind_data_schema.components.coordinates import CoordinateSystem, CoordinateSystemLibrary
+from aind_data_schema.components.coordinates import (
+    Axis,
+    AxisName,
+    CoordinateSystem,
+    Direction,
+    Origin,
+    SizeUnit,
+)
 from aind_data_schema.components.devices import (
     Computer,
     EphysAssembly,
@@ -46,6 +53,20 @@ _PROBE_MODELS = {
     "Neuropixels Ultra (Switchable)": ProbeModel.NP_UHD_SWITCHABLE,
     "Neuropixels Opto": ProbeModel.NP_OPTO_DEMONSTRATOR,
 }
+
+
+def _make_origin_coordinate_system() -> CoordinateSystem:
+    """Bregma-origin coordinate system shared with the behavior/FIP mappers, so instruments can be merged."""
+    return CoordinateSystem(
+        name="origin",
+        origin=Origin.BREGMA,
+        axis_unit=SizeUnit.MM,
+        axes=[
+            Axis(name=AxisName.X, direction=Direction.LR),
+            Axis(name=AxisName.Y, direction=Direction.AP),
+            Axis(name=AxisName.Z, direction=Direction.IS),
+        ],
+    )
 
 
 def _required(element: ET.Element, attribute: str) -> str:
@@ -124,7 +145,8 @@ class AindInstrumentDataMapper(ads.AindDataSchemaRigDataMapper):
         data_dir: Open Ephys dataset root (the ``ecephys`` directory).
         instrument_id: Defaults to the name of the rig saved in ``<data_dir>/Logs``.
         modification_date: Defaults to today.
-        coordinate_system: Defaults to bregma (anterior-right-inferior).
+        coordinate_system: Defaults to the bregma-origin "origin" system (X=LR, Y=AP, Z=IS, mm)
+            used by the behavior/FIP mappers, so the instruments can be merged.
         acquisition: Defaults to the acquisition mapped from ``data_dir``.
         location: Location of the instrument.
         session_name: Defaults to the name of the session saved in ``<data_dir>/Logs``, if any.
@@ -147,7 +169,7 @@ class AindInstrumentDataMapper(ads.AindDataSchemaRigDataMapper):
         self.instrument_id = instrument_id
         self.modification_date = modification_date if modification_date is not None else date.today()
         self.coordinate_system = (
-            coordinate_system if coordinate_system is not None else CoordinateSystemLibrary.BREGMA_ARI
+            coordinate_system if coordinate_system is not None else _make_origin_coordinate_system()
         )
         self.acquisition = (
             acquisition
@@ -278,7 +300,7 @@ class AindInstrumentDataMapper(ads.AindDataSchemaRigDataMapper):
             instrument_id=self.instrument_id,
             location=self.location,
             modification_date=self.modification_date,
-            coordinate_system=self.coordinate_system,
+            global_coordinate_system=self.coordinate_system,
             modalities=[Modality.ECEPHYS],
             components=[*assemblies.values(), *stations, computer],
             connections=[Connection(source_device=station.name, target_device=computer.name) for station in stations],
